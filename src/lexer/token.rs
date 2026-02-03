@@ -1,0 +1,58 @@
+use logos::Logos;
+
+#[derive(Logos, Debug, PartialEq, Clone)]
+pub enum TokenKind {
+    #[token("ако")]
+    Ako,
+    #[token("иначе")]
+    Inache,
+    #[token("докато")]
+    Dokato,
+    #[token("функция")]
+    Funkciya,
+    #[token("върни")]
+    Vurni,
+
+    #[token("цяло")]
+    Cqlo,
+    #[token("булево")]
+    Bulevo,
+
+    #[regex(r"[0-9]+")]
+    IntLiteral,
+
+    #[token("вярно")]
+    True,
+    #[token("невярно")]
+    False,
+
+    #[regex(r"[a-zA-Zа-яА-Я_][a-zA-Zа-яА-Я0-9_]*")]
+    Identifier,
+
+    #[token("+")]
+    Plus,
+    #[token("-")]
+    Minus,
+    #[token("*")]
+    Star,
+    #[token("/")]
+    Slash,
+    #[token(">")]
+    Greater,
+    #[token("=")]
+    Equal,
+
+    #[token("(")]
+    LParen,
+    #[token(")")]
+    RParen,
+    #[token("{")]
+    LBrace,
+    #[token("}")]
+    RBrace,
+    #[token(";")]
+    Semicolon,
+
+    #[regex(r"[ \t\n\f]+", logos::skip)]
+    Whitespace,
+}

@@ -1,0 +1,54 @@
+#[derive(Debug, Clone, PartialEq)]
+#[allow(dead_code)]
+pub enum Type {
+    Cqlo,
+    Bulevo,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+#[allow(dead_code)]
+pub enum Expr {
+    IntLiteral(i64),
+    BoolLiteral(bool),
+    Identifier(String),
+    BinaryOp {
+        left: Box<Expr>,
+        op: BinaryOp,
+        right: Box<Expr>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq)]
+#[allow(dead_code)]
+pub enum BinaryOp {
+    Plus,
+    Minus,
+    Star,
+    Slash,
+    Greater,
+    Equal,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+#[allow(dead_code)]
+pub enum Stmt {
+    VarDecl {
+        name: String,
+        typ: Type,
+        value: Expr,
+    },
+    Assign {
+        name: String,
+        value: Expr,
+    },
+    If {
+        cond: Expr,
+        body: Vec<Stmt>,
+        else_body: Option<Vec<Stmt>>,
+    },
+    While {
+        cond: Expr,
+        body: Vec<Stmt>,
+    },
+    ExprStmt(Expr),
+}

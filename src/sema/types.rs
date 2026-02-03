@@ -1,0 +1,10 @@
+use crate::parser::ast::Type;
+
+#[allow(dead_code)]
+pub fn type_eq(a: &Type, b: &Type) -> bool {
+    matches!(
+        (a, b),
+        (Type::Cqlo, Type::Cqlo)
+            | (Type::Bulevo, Type::Bulevo)
+    )
+}
