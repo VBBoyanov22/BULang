@@ -19,9 +19,14 @@ pub enum TokenKind {
     Cqlo,
     #[token("булево")]
     Bulevo,
+    #[token("низ")]
+    Niz,
 
     #[regex(r"[0-9]+")]
     IntLiteral,
+
+    #[regex(r#""([^"\\]|\\.)*""#)]
+    StringLiteral,
 
     #[token("вярно")]
     True,

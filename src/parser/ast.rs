@@ -3,6 +3,7 @@
 pub enum Type {
     Cqlo,
     Bulevo,
+    Niz
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -10,6 +11,7 @@ pub enum Type {
 pub enum Expr {
     IntLiteral(i64),
     BoolLiteral(bool),
+    StringLiteral(String),
     Identifier(String),
     BinaryOp {
         left: Box<Expr>,

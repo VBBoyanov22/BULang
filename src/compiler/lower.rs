@@ -60,6 +60,8 @@ impl LoweringContext {
 
             Expr::BoolLiteral(b) => IRValue::Bool(*b),
 
+            Expr::StringLiteral(s) => IRValue::String(s.clone()),
+
             Expr::Identifier(name) => IRValue::Temp(name.clone()),
 
             Expr::BinaryOp { left, op, right } => {

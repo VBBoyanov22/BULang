@@ -42,7 +42,7 @@ impl Parser {
 
     fn parse_stmt(&mut self) -> Stmt {
         match self.peek().unwrap().kind {
-            TokenKind::Cqlo | TokenKind::Bulevo => self.parse_var_decl(),
+            TokenKind::Cqlo | TokenKind::Bulevo | TokenKind::Niz => self.parse_var_decl(),
             TokenKind::Identifier => self.parse_assign_or_expr(),
             TokenKind::Ako => self.parse_if(),
             TokenKind::Dokato => self.parse_while(),
@@ -55,6 +55,7 @@ impl Parser {
         let typ = match self.next().unwrap().kind {
             TokenKind::Cqlo => Type::Cqlo,
             TokenKind::Bulevo => Type::Bulevo,
+            TokenKind::Niz => Type::Niz,
             _ => unreachable!(),
         };
 
@@ -125,7 +126,7 @@ impl Parser {
     }
 
     fn parse_print(&mut self) -> Stmt {
-        self.next(); // consume 'извеждане'
+        self.next();
         let expr = self.parse_expr();
         self.expect(TokenKind::Semicolon);
         Stmt::Print(expr)
@@ -136,6 +137,12 @@ impl Parser {
             TokenKind::IntLiteral => {
                 let val = self.tokens[self.pos - 1].text().parse::<i64>().unwrap();
                 Expr::IntLiteral(val)
+            }
+            TokenKind::StringLiteral => {
+                let text = self.tokens[self.pos - 1].text().to_string();
+                // Remove surrounding quotes and unescape
+                let unquoted = text[1..text.len() - 1].to_string();
+                Expr::StringLiteral(unquoted)
             }
             TokenKind::True => Expr::BoolLiteral(true),
             TokenKind::False => Expr::BoolLiteral(false),

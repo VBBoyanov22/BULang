@@ -1,10 +1,12 @@
 use crate::compiler::ir::ir::*;
 use std::collections::HashMap;
 
+#[allow(dead_code)]
 pub struct Interpreter {
     variables: HashMap<String, IRValue>,
 }
 
+#[allow(dead_code)]
 impl Interpreter {
     pub fn new() -> Self {
         Self {
@@ -52,6 +54,7 @@ impl Interpreter {
                 match val {
                     IRValue::Int(n) => println!("{}", n),
                     IRValue::Bool(b) => println!("{}", b),
+                    IRValue::String(s) => println!("{}", s),
                     IRValue::Temp(name) => println!("{}", name),
                 }
             }

@@ -6,5 +6,6 @@ pub fn type_eq(a: &Type, b: &Type) -> bool {
         (a, b),
         (Type::Cqlo, Type::Cqlo)
             | (Type::Bulevo, Type::Bulevo)
+            | (Type::Niz, Type::Niz)
     )
 }
