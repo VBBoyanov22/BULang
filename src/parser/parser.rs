@@ -46,6 +46,7 @@ impl Parser {
             TokenKind::Identifier => self.parse_assign_or_expr(),
             TokenKind::Ako => self.parse_if(),
             TokenKind::Dokato => self.parse_while(),
+            TokenKind::Izvezhdane => self.parse_print(),
             _ => panic!("Unexpected token: {:?}", self.peek().unwrap().kind),
         }
     }
@@ -121,6 +122,13 @@ impl Parser {
         }
         self.next();
         Stmt::While { cond, body }
+    }
+
+    fn parse_print(&mut self) -> Stmt {
+        self.next(); // consume 'извеждане'
+        let expr = self.parse_expr();
+        self.expect(TokenKind::Semicolon);
+        Stmt::Print(expr)
     }
 
     fn parse_expr(&mut self) -> Expr {

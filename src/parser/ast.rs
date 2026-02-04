@@ -50,5 +50,6 @@ pub enum Stmt {
         cond: Expr,
         body: Vec<Stmt>,
     },
+    Print(Expr),
     ExprStmt(Expr),
 }

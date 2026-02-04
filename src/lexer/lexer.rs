@@ -2,11 +2,13 @@ use logos::Logos;
 use super::token::TokenKind;
 
 #[derive(Debug, Clone)]
+#[allow(dead_code)]
 pub struct Span {
     pub start: usize,
     pub end: usize,
 }
 
+#[allow(dead_code)]
 impl Span {
     pub fn new(start: usize, end: usize) -> Self {
         Self { start, end }
@@ -16,6 +18,7 @@ impl Span {
 #[derive(Debug, Clone)]
 pub struct Token {
     pub kind: TokenKind,
+    #[allow(dead_code)]
     pub span: Span,
     #[allow(dead_code)]
     pub text: String,
@@ -28,6 +31,7 @@ impl Token {
     }
 }
 
+#[allow(dead_code)]
 pub fn lex(source: &str) -> Vec<Token> {
     let mut lexer = TokenKind::lexer(source);
     let mut tokens = Vec::new();

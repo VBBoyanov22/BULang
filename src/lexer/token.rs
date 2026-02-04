@@ -12,6 +12,8 @@ pub enum TokenKind {
     Funkciya,
     #[token("върни")]
     Vurni,
+    #[token("извеждане")]
+    Izvezhdane,
 
     #[token("цяло")]
     Cqlo,
