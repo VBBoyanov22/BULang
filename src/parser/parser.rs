@@ -42,7 +42,7 @@ impl Parser {
 
     fn parse_stmt(&mut self) -> Stmt {
         match self.peek().unwrap().kind {
-            TokenKind::Cqlo | TokenKind::Bulevo | TokenKind::Niz => self.parse_var_decl(),
+            TokenKind::Cqlo | TokenKind::Bulevo | TokenKind::Niz | TokenKind::Drobno | TokenKind::Simvol => self.parse_var_decl(),
             TokenKind::Identifier => self.parse_assign_or_expr(),
             TokenKind::Ako => self.parse_if(),
             TokenKind::Dokato => self.parse_while(),
@@ -56,6 +56,8 @@ impl Parser {
             TokenKind::Cqlo => Type::Cqlo,
             TokenKind::Bulevo => Type::Bulevo,
             TokenKind::Niz => Type::Niz,
+            TokenKind::Drobno => Type::Drobno,
+            TokenKind::Simvol => Type::Simvol,
             _ => unreachable!(),
         };
 
@@ -137,6 +139,16 @@ impl Parser {
             TokenKind::IntLiteral => {
                 let val = self.tokens[self.pos - 1].text().parse::<i64>().unwrap();
                 Expr::IntLiteral(val)
+            }
+            TokenKind::FloatLiteral => {
+                let val = self.tokens[self.pos - 1].text().parse::<f64>().unwrap();
+                Expr::FloatLiteral(val)
+            }
+            TokenKind::CharLiteral => {
+                let text = self.tokens[self.pos - 1].text().to_string();
+                // Remove surrounding quotes: 'a' -> a
+                let ch = text.chars().nth(1).unwrap_or(' ');
+                Expr::CharLiteral(ch)
             }
             TokenKind::StringLiteral => {
                 let text = self.tokens[self.pos - 1].text().to_string();

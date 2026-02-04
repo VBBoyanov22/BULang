@@ -53,7 +53,9 @@ impl Interpreter {
                 let val = self.resolve_value(value);
                 match val {
                     IRValue::Int(n) => println!("{}", n),
+                    IRValue::Float(f) => println!("{}", f),
                     IRValue::Bool(b) => println!("{}", b),
+                    IRValue::Char(c) => println!("{}", c),
                     IRValue::String(s) => println!("{}", s),
                     IRValue::Temp(name) => println!("{}", name),
                 }

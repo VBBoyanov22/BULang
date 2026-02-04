@@ -95,7 +95,9 @@ impl TypeChecker {
     fn infer_type(&self, expr: &Expr) -> Result<Type, String> {
         match expr {
             Expr::IntLiteral(_) => Ok(Type::Cqlo),
+            Expr::FloatLiteral(_) => Ok(Type::Drobno),
             Expr::BoolLiteral(_) => Ok(Type::Bulevo),
+            Expr::CharLiteral(_) => Ok(Type::Simvol),
             Expr::StringLiteral(_) => Ok(Type::Niz),
             Expr::Identifier(name) => self
                 .variables

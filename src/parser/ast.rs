@@ -3,14 +3,18 @@
 pub enum Type {
     Cqlo,
     Bulevo,
-    Niz
+    Niz,
+    Drobno,
+    Simvol,
 }
 
 #[derive(Debug, Clone, PartialEq)]
 #[allow(dead_code)]
 pub enum Expr {
     IntLiteral(i64),
+    FloatLiteral(f64),
     BoolLiteral(bool),
+    CharLiteral(char),
     StringLiteral(String),
     Identifier(String),
     BinaryOp {

@@ -58,7 +58,11 @@ impl LoweringContext {
         match expr {
             Expr::IntLiteral(n) => IRValue::Int(*n),
 
+            Expr::FloatLiteral(f) => IRValue::Float(*f),
+
             Expr::BoolLiteral(b) => IRValue::Bool(*b),
+
+            Expr::CharLiteral(c) => IRValue::Char(*c),
 
             Expr::StringLiteral(s) => IRValue::String(s.clone()),
 

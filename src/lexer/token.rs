@@ -21,9 +21,19 @@ pub enum TokenKind {
     Bulevo,
     #[token("низ")]
     Niz,
+    #[token("дробно")]
+    Drobno,
+    #[token("символ")]
+    Simvol,
 
     #[regex(r"[0-9]+")]
     IntLiteral,
+
+    #[regex(r"[0-9]+\.[0-9]+")]
+    FloatLiteral,
+
+    #[regex(r"'([^'\\]|\\.)'")]
+    CharLiteral,
 
     #[regex(r#""([^"\\]|\\.)*""#)]
     StringLiteral,

@@ -54,6 +54,8 @@ impl CodeGenerator {
             IRValue::Int(_) => "int64_t".to_string(),
             IRValue::Bool(_) => "int".to_string(),
             IRValue::String(_) => "const char*".to_string(),
+            IRValue::Float(_) => "double".to_string(),
+            IRValue::Char(_) => "char".to_string(),
             IRValue::Temp(_) => "int64_t".to_string(),
         }
     }
@@ -88,6 +90,10 @@ impl CodeGenerator {
                         let val = Self::generate_value(value);
                         format!("    printf(\"%lld\\n\", {});\n", val)
                     }
+                    IRValue::Float(_) => {
+                        let val = Self::generate_value(value);
+                        format!("    printf(\"%f\\n\", {});\n", val)
+                    }
                     IRValue::String(_) => {
                         let val = Self::generate_value(value);
                         format!("    printf(\"%s\\n\", {});\n", val)
@@ -96,10 +102,18 @@ impl CodeGenerator {
                         let val = Self::generate_value(value);
                         format!("    printf(\"%d\\n\", {});\n", val)
                     }
+                    IRValue::Char(_) => {
+                        let val = Self::generate_value(value);
+                        format!("    printf(\"%c\\n\", {});\n", val)
+                    }
                     IRValue::Temp(name) => {
                         let format_str = if let Some(ty) = var_types.get(name) {
                             if ty.contains("char*") {
                                 "%s"
+                            } else if ty.contains("double") {
+                                "%f"
+                            } else if ty.contains("char") && !ty.contains("*") {
+                                "%c"
                             } else if ty.contains("int") {
                                 "%lld"
                             } else {
@@ -119,7 +133,9 @@ impl CodeGenerator {
     fn generate_value(value: &IRValue) -> String {
         match value {
             IRValue::Int(n) => n.to_string(),
+            IRValue::Float(f) => f.to_string(),
             IRValue::Bool(b) => if *b { "1" } else { "0" }.to_string(),
+            IRValue::Char(c) => format!("'{}'", c),
             IRValue::String(s) => format!("\"{}\"", s),
             IRValue::Temp(name) => name.clone(),
         }

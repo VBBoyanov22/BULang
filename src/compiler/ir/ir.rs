@@ -4,6 +4,8 @@ pub enum IRType {
     Int,
     Bool,
     String,
+    Float,
+    Char,
 }
 
 #[derive(Debug, Clone)]
@@ -12,6 +14,8 @@ pub enum IRValue {
     Int(i64),
     Bool(bool),
     String(String),
+    Float(f64),
+    Char(char),
     Temp(String),
 }
 
