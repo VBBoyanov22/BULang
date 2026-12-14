@@ -6,6 +6,7 @@ pub enum Type {
     Niz,
     Drobno,
     Simvol,
+    Vremenno(Box<Type>),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -37,6 +38,7 @@ pub enum BinaryOp {
 
 #[derive(Debug, Clone, PartialEq)]
 #[allow(dead_code)]
+#[allow(clippy::enum_variant_names)]
 pub enum Stmt {
     VarDecl {
         name: String,

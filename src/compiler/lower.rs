@@ -1,13 +1,18 @@
 use crate::compiler::ir::ir::*;
 use crate::parser::ast::*;
+use std::collections::HashMap;
 
 pub struct LoweringContext {
     temp_counter: usize,
+    var_types: HashMap<String, IRType>,
 }
 
 impl LoweringContext {
     pub fn new() -> Self {
-        Self { temp_counter: 0 }
+        Self {
+            temp_counter: 0,
+            var_types: HashMap::new(),
+        }
     }
 
     fn new_temp(&mut self) -> String {
@@ -18,7 +23,9 @@ impl LoweringContext {
 
     pub fn lower_stmt(&mut self, stmt: &Stmt, out: &mut Vec<IRInstr>) {
         match stmt {
-            Stmt::VarDecl { name, value, .. } => {
+            Stmt::VarDecl { name, typ, value } => {
+                let ir_type = Self::type_to_ir(typ);
+                self.var_types.insert(name.clone(), ir_type);
                 let v = self.lower_expr(value, out);
                 out.push(IRInstr::Assign {
                     target: name.clone(),
@@ -66,7 +73,7 @@ impl LoweringContext {
 
             Expr::StringLiteral(s) => IRValue::String(s.clone()),
 
-            Expr::Identifier(name) => IRValue::Temp(name.clone()),
+            Expr::Identifier(name) => IRValue::Identifier(name.clone()),
 
             Expr::BinaryOp { left, op, right } => {
                 let l = self.lower_expr(left, out);
@@ -94,6 +101,21 @@ impl LoweringContext {
 
                 IRValue::Temp(temp)
             }
+        }
+    }
+
+    pub fn var_types(&self) -> HashMap<String, IRType> {
+        self.var_types.clone()
+    }
+
+    fn type_to_ir(typ: &Type) -> IRType {
+        match typ {
+            Type::Cqlo => IRType::Int,
+            Type::Bulevo => IRType::Bool,
+            Type::Niz => IRType::String,
+            Type::Drobno => IRType::Float,
+            Type::Simvol => IRType::Char,
+            Type::Vremenno(inner) => Self::type_to_ir(inner),
         }
     }
 }

@@ -8,7 +8,7 @@ use lexer::lexer::lex;
 use parser::parse;
 use compiler::lower::LoweringContext;
 use compiler::ir::ir::IRFunction;
-use compiler::codegen::CodeGenerator;
+use compiler::asmgen::generate_full_assembly;
 use compiler::typechecker::TypeChecker;
 use std::io::{self, Read};
 use std::fs;
@@ -27,7 +27,6 @@ fn main() {
     let tokens = lex(&source);
     let ast = parse(tokens);
 
-    // Type checking phase
     let mut type_checker = TypeChecker::new();
     if let Err(err) = type_checker.check(&ast) {
         eprintln!("Type error: {}", err);
@@ -44,29 +43,34 @@ fn main() {
     let ir = IRFunction {
         name: "main".to_string(),
         body,
+        var_types: ctx.var_types(),
     };
 
-    let c_code = CodeGenerator::generate_c(&ir);
+    let asm_code = generate_full_assembly(&ir);
     
-    let c_filename = "output.c";
-    fs::write(c_filename, &c_code).expect("Failed to write C code");
+    let build_dir = "build";
+    fs::create_dir_all(build_dir).expect("Failed to create build directory");
+
+    let asm_filename = format!("{}/output.s", build_dir);
+    fs::write(&asm_filename, &asm_code).expect("Failed to write assembly code");
     
-    println!("Generated {}", c_filename);
-    
+    println!("Generated {}", asm_filename);
+
+    let output_path = format!("{}/output", build_dir);
     let output = Command::new("gcc")
-        .args(&[c_filename, "-o", "output"])
+        .args([asm_filename.as_str(), "-o", output_path.as_str()])
         .output()
-        .expect("Failed to compile C code");
+        .expect("Failed to assemble code");
     
     if !output.status.success() {
-        eprintln!("Compilation failed:");
+        eprintln!("Assembly failed:");
         eprintln!("{}", String::from_utf8_lossy(&output.stderr));
         return;
     }
     
-    println!("Compiled to output");
+    println!("Assembled to {} (native executable)", output_path);
     
-    let result = Command::new("./output")
+    let result = Command::new(&output_path)
         .output()
         .expect("Failed to run compiled program");
     

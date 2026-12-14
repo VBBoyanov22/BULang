@@ -58,6 +58,7 @@ impl Interpreter {
                     IRValue::Char(c) => println!("{}", c),
                     IRValue::String(s) => println!("{}", s),
                     IRValue::Temp(name) => println!("{}", name),
+                    IRValue::Identifier(id) => println!("{}", id),
                 }
             }
         }
@@ -65,7 +66,7 @@ impl Interpreter {
 
     fn resolve_value(&self, value: &IRValue) -> IRValue {
         match value {
-            IRValue::Temp(name) => self
+            IRValue::Temp(name) | IRValue::Identifier(name) => self
                 .variables
                 .get(name)
                 .cloned()

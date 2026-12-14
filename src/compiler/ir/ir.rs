@@ -10,13 +10,14 @@ pub enum IRType {
 
 #[derive(Debug, Clone)]
 #[allow(dead_code)]
-pub enum IRValue {
+pub enum IRValue{
     Int(i64),
     Bool(bool),
     String(String),
     Float(f64),
     Char(char),
     Temp(String),
+    Identifier(String),
 }
 
 #[derive(Debug, Clone)]
@@ -49,4 +50,5 @@ pub enum BinOp {
 pub struct IRFunction {
     pub name: String,
     pub body: Vec<IRInstr>,
+    pub var_types: std::collections::HashMap<String, IRType>,
 }

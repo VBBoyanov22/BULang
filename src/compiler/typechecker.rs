@@ -23,7 +23,7 @@ impl TypeChecker {
         match stmt {
             Stmt::VarDecl { name, typ, value } => {
                 let expr_type = self.infer_type(value)?;
-                if expr_type != *typ {
+                if !Self::is_assignable(typ, &expr_type) {
                     return Err(format!(
                         "Type mismatch for variable '{}': declared as {:?}, but got {:?}",
                         name, typ, expr_type
@@ -41,7 +41,7 @@ impl TypeChecker {
                     .clone();
 
                 let expr_type = self.infer_type(value)?;
-                if expr_type != var_type {
+                if !Self::is_assignable(&var_type, &expr_type) {
                     return Err(format!(
                         "Type mismatch for assignment to '{}': expected {:?}, but got {:?}",
                         name, var_type, expr_type
@@ -105,8 +105,8 @@ impl TypeChecker {
                 .cloned()
                 .ok_or_else(|| format!("Undefined variable: {}", name)),
             Expr::BinaryOp { left, op, right } => {
-                let left_type = self.infer_type(left)?;
-                let right_type = self.infer_type(right)?;
+                let left_type = Self::value_type(&self.infer_type(left)?);
+                let right_type = Self::value_type(&self.infer_type(right)?);
 
                 if left_type != right_type {
                     return Err(format!(
@@ -136,6 +136,17 @@ impl TypeChecker {
                     }
                 }
             }
+        }
+    }
+
+    fn is_assignable(expected: &Type, actual: &Type) -> bool {
+        Self::value_type(expected) == Self::value_type(actual)
+    }
+
+    fn value_type(typ: &Type) -> Type {
+        match typ {
+            Type::Vremenno(inner) => Self::value_type(inner),
+            other => other.clone(),
         }
     }
 }

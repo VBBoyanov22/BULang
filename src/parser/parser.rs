@@ -42,7 +42,12 @@ impl Parser {
 
     fn parse_stmt(&mut self) -> Stmt {
         match self.peek().unwrap().kind {
-            TokenKind::Cqlo | TokenKind::Bulevo | TokenKind::Niz | TokenKind::Drobno | TokenKind::Simvol => self.parse_var_decl(),
+            TokenKind::Cqlo
+            | TokenKind::Bulevo
+            | TokenKind::Niz
+            | TokenKind::Drobno
+            | TokenKind::Simvol
+            | TokenKind::Temp => self.parse_var_decl(),
             TokenKind::Identifier => self.parse_assign_or_expr(),
             TokenKind::Ako => self.parse_if(),
             TokenKind::Dokato => self.parse_while(),
@@ -52,14 +57,7 @@ impl Parser {
     }
 
     fn parse_var_decl(&mut self) -> Stmt {
-        let typ = match self.next().unwrap().kind {
-            TokenKind::Cqlo => Type::Cqlo,
-            TokenKind::Bulevo => Type::Bulevo,
-            TokenKind::Niz => Type::Niz,
-            TokenKind::Drobno => Type::Drobno,
-            TokenKind::Simvol => Type::Simvol,
-            _ => unreachable!(),
-        };
+        let typ = self.parse_type();
 
         let name = match self.next().unwrap().kind {
             TokenKind::Identifier => self.tokens[self.pos - 1].text().to_string(),
@@ -71,6 +69,23 @@ impl Parser {
         self.expect(TokenKind::Semicolon);
 
         Stmt::VarDecl { name, typ, value }
+    }
+
+    fn parse_type(&mut self) -> Type {
+        match &self.next().unwrap().kind {
+            TokenKind::Cqlo => Type::Cqlo,
+            TokenKind::Bulevo => Type::Bulevo,
+            TokenKind::Niz => Type::Niz,
+            TokenKind::Drobno => Type::Drobno,
+            TokenKind::Simvol => Type::Simvol,
+            TokenKind::Temp => {
+                self.expect(TokenKind::Less);
+                let inner = self.parse_type();
+                self.expect(TokenKind::Greater);
+                Type::Vremenno(Box::new(inner))
+            }
+            other => panic!("Expected type, found {:?}", other),
+        }
     }
 
     fn parse_assign_or_expr(&mut self) -> Stmt {

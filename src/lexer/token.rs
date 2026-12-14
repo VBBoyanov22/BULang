@@ -25,6 +25,8 @@ pub enum TokenKind {
     Drobno,
     #[token("символ")]
     Simvol,
+    #[token("времево")]
+    Temp,
 
     #[regex(r"[0-9]+")]
     IntLiteral,
@@ -63,6 +65,8 @@ pub enum TokenKind {
     LParen,
     #[token(")")]
     RParen,
+    #[token("<")]
+    Less,
     #[token("{")]
     LBrace,
     #[token("}")]

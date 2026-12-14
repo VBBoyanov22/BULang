@@ -1,8 +1,10 @@
 use crate::compiler::ir::ir::*;
 use std::collections::HashMap;
 
+#[allow(dead_code)]
 pub struct CodeGenerator;
 
+#[allow(dead_code)]
 impl CodeGenerator {
     pub fn generate_c(function: &IRFunction) -> String {
         let mut code = String::new();
@@ -13,8 +15,12 @@ impl CodeGenerator {
 
         code.push_str("int main() {\n");
 
-        let mut var_types: HashMap<String, String> = HashMap::new();
-        Self::collect_var_types(&function.body, &mut var_types);
+        let mut var_types: HashMap<String, String> = function
+            .var_types
+            .iter()
+            .map(|(name, ty)| (name.clone(), Self::ir_type_to_c(ty)))
+            .collect();
+        Self::collect_temp_var_types(&function.body, &mut var_types);
 
         for (var, ty) in &var_types {
             code.push_str(&format!("    {} {};\n", ty, var));
@@ -34,18 +40,32 @@ impl CodeGenerator {
         code
     }
 
-    fn collect_var_types(instrs: &[IRInstr], var_types: &mut HashMap<String, String>) {
+    fn collect_temp_var_types(instrs: &[IRInstr], var_types: &mut HashMap<String, String>) {
         for instr in instrs {
             match instr {
-                IRInstr::Assign { target, value } => {
-                    let ty = Self::get_type(value);
-                    var_types.insert(target.clone(), ty);
-                }
                 IRInstr::Binary { target, .. } => {
-                    var_types.insert(target.clone(), "int64_t".to_string());
+                    var_types
+                        .entry(target.clone())
+                        .or_insert_with(|| "int64_t".to_string());
+                }
+                IRInstr::Assign { target, value } => {
+                    if !var_types.contains_key(target) {
+                        let ty = Self::get_type(value);
+                        var_types.insert(target.clone(), ty);
+                    }
                 }
                 IRInstr::Print(_) => {}
             }
+        }
+    }
+
+    fn ir_type_to_c(ir_type: &IRType) -> String {
+        match ir_type {
+            IRType::Int => "int64_t".to_string(),
+            IRType::Bool => "int".to_string(),
+            IRType::String => "const char*".to_string(),
+            IRType::Float => "double".to_string(),
+            IRType::Char => "char".to_string(),
         }
     }
 
@@ -57,6 +77,7 @@ impl CodeGenerator {
             IRValue::Float(_) => "double".to_string(),
             IRValue::Char(_) => "char".to_string(),
             IRValue::Temp(_) => "int64_t".to_string(),
+            IRValue::Identifier(_) => "int64_t".to_string(),
         }
     }
 
@@ -114,8 +135,25 @@ impl CodeGenerator {
                                 "%f"
                             } else if ty.contains("char") && !ty.contains("*") {
                                 "%c"
-                            } else if ty.contains("int") {
+                            } else {
                                 "%lld"
+                            }
+                        } else {
+                            "%lld"
+                        };
+                        let val = Self::generate_value(value);
+                        format!("    printf(\"{}\\n\", {});\n", format_str, val)
+                    }
+                    IRValue::Identifier(name) => {
+                        let format_str = if let Some(ty) = var_types.get(name) {
+                            if ty.contains("char*") {
+                                "%s"
+                            } else if ty.contains("double") {
+                                "%f"
+                            } else if ty == "char" {
+                                "%c"
+                            } else if ty == "int" {
+                                "%d"
                             } else {
                                 "%lld"
                             }
@@ -138,6 +176,7 @@ impl CodeGenerator {
             IRValue::Char(c) => format!("'{}'", c),
             IRValue::String(s) => format!("\"{}\"", s),
             IRValue::Temp(name) => name.clone(),
+            IRValue::Identifier(name) => name.clone(),
         }
     }
 }
